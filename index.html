@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2604劍 4DBIM 展示入口</title>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4f4f2;
+      --surface: #ffffff;
+      --ink: #111111;
+      --muted: #535353;
+      --line: #111111;
+      --red: #d62828;
+      --blue: #003049;
+      --yellow: #fcbf49;
+      --teal: #2a9d8f;
+      --border: 3px solid var(--line);
+      --shadow: 8px 8px 0 #111111;
+      --shadow-soft: 4px 4px 0 #111111;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Noto Sans TC", "Segoe UI", Arial, sans-serif;
+      color: var(--ink);
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(rgba(0, 48, 73, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 48, 73, 0.045) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    .decor-circle,
+    .decor-square {
+      position: fixed;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .decor-circle {
+      top: -34px;
+      right: 8vw;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: var(--red);
+      opacity: 0.88;
+    }
+
+    .decor-square {
+      top: 42px;
+      left: 5vw;
+      width: 82px;
+      height: 82px;
+      background: var(--blue);
+      opacity: 0.86;
+      transform: rotate(15deg);
+    }
+
+    .layout {
+      position: relative;
+      width: min(1200px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 40px 0 60px;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 24px;
+      align-items: end;
+      margin-bottom: 30px;
+      padding-bottom: 24px;
+      border-bottom: var(--border);
+    }
+
+    .kicker {
+      margin-bottom: 8px;
+      color: var(--red);
+      font-family: "Oswald", "Noto Sans TC", sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: "Oswald", "Noto Sans TC", sans-serif;
+      font-size: clamp(40px, 7vw, 84px);
+      line-height: 0.95;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    header p {
+      max-width: 820px;
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.65;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    button,
+    .action-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 10px 18px;
+      border: var(--border);
+      border-radius: 0;
+      background: #fff;
+      color: var(--ink);
+      box-shadow: var(--shadow-soft);
+      font-family: "Oswald", "Noto Sans TC", sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease, color 0.12s ease;
+    }
+
+    button:hover,
+    .action-link:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 #111111;
+      background: var(--yellow);
+    }
+
+    button:active,
+    .action-link:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 #111111;
+    }
+
+    button.is-active {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .viewer-shell {
+      position: sticky;
+      top: 16px;
+      z-index: 20;
+      width: 100%;
+      margin-bottom: 40px;
+      border: var(--border);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .viewer-titlebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 54px;
+      padding: 10px 16px;
+      border-bottom: var(--border);
+      background: #fff;
+    }
+
+    .viewer-title {
+      overflow: hidden;
+      min-width: 0;
+      font-family: "Oswald", "Noto Sans TC", sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-overflow: ellipsis;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .viewer-actions {
+      display: flex;
+      flex: 0 0 auto;
+      gap: 10px;
+    }
+
+    .viewer-actions button,
+    .viewer-actions .action-link {
+      min-height: 34px;
+      padding: 6px 12px;
+      font-size: 13px;
+      box-shadow: 2px 2px 0 #111111;
+    }
+
+    .viewer {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background: #eeeeee;
+    }
+
+    .viewer iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #fff;
+    }
+
+    .section {
+      margin-bottom: 30px;
+      padding: 30px;
+      border: var(--border);
+      background: var(--surface);
+      box-shadow: 6px 6px 0 #111111;
+    }
+
+    .section-title {
+      margin: 0 0 24px;
+      padding-bottom: 12px;
+      border-bottom: var(--border);
+      font-family: "Oswald", "Noto Sans TC", sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      min-height: 250px;
+      gap: 16px;
+      padding: 24px;
+      border: var(--border);
+      background: #fff;
+      box-shadow: var(--shadow-soft);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .card:hover {
+      transform: translate(-4px, -4px);
+      box-shadow: 8px 8px 0 #111111;
+    }
+
+    .card:nth-child(1) { border-top: 12px solid var(--blue); }
+    .card:nth-child(2) { border-top: 12px solid var(--red); }
+    .card:nth-child(3) { border-top: 12px solid var(--teal); }
+
+    .card-label {
+      font-family: "Oswald", sans-serif;
+      color: var(--red);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .card h3 {
+      margin: 0;
+      font-family: "Oswald", "Noto Sans TC", sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.55;
+    }
+
+    .meta {
+      display: grid;
+      gap: 6px;
+      margin-top: auto;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .card-actions button,
+    .card-actions .action-link {
+      min-height: 38px;
+      padding: 7px 8px;
+      font-size: 13px;
+      box-shadow: 3px 3px 0 #111111;
+    }
+
+    .file-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
+    .file-item {
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      min-height: 50px;
+      padding: 10px 16px;
+      text-align: left;
+    }
+
+    .file-item span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .file-item small {
+      flex: 0 0 auto;
+      padding: 2px 5px;
+      border: 1px solid var(--red);
+      color: var(--red);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .structure {
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.7;
+    }
+
+    .structure code {
+      padding: 2px 6px;
+      border: 1px solid var(--line);
+      background: rgba(0, 48, 73, 0.08);
+      color: var(--ink);
+      font-weight: 900;
+    }
+
+    .viewer-shell:fullscreen {
+      width: 100vw;
+      height: 100vh;
+      min-height: 100vh;
+      border: 0;
+      background: #000;
+      box-shadow: none;
+    }
+
+    .viewer-shell:fullscreen .viewer-titlebar {
+      background: #111;
+      color: #fff;
+      border-bottom: 2px solid #333;
+    }
+
+    .viewer-shell:fullscreen .viewer {
+      height: calc(100vh - 54px);
+      aspect-ratio: auto;
+      background: #000;
+    }
+
+    @media (max-width: 920px) {
+      header {
+        grid-template-columns: 1fr;
+      }
+
+      .toolbar {
+        justify-content: flex-start;
+      }
+
+      .viewer-shell {
+        position: relative;
+        top: auto;
+      }
+
+      .grid-cards {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .layout {
+        width: min(100% - 20px, 1200px);
+        padding-top: 20px;
+      }
+
+      .viewer-titlebar,
+      .viewer-actions {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .viewer-actions .action-link,
+      .viewer-actions button {
+        width: 100%;
+      }
+
+      .section {
+        padding: 20px;
+      }
+
+      .card-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="decor-circle"></div>
+  <div class="decor-square"></div>
+
+  <main class="layout">
+    <header>
+      <div>
+        <div class="kicker">2604 KEN / 4D BIM SOURCE</div>
+        <h1>4DBIM<br>展示入口</h1>
+        <p>整合 2604劍 4DBIM Source 輸出檔案，提供 HTML 互動展示與 PDF 文件的單頁預覽、滿畫面檢視與新分頁開啟入口。</p>
+      </div>
+      <nav class="toolbar" aria-label="快速切換">
+        <button type="button" data-load="4DBIM_13-14Indoor.html" data-title="4DBIM 13-14 Indoor" class="is-active">Indoor</button>
+        <button type="button" data-load="4DBIM_15-16Wall_M.html" data-title="4DBIM 15-16 Wall M">Wall M</button>
+        <button type="button" data-load="JFS_260521_F.pdf" data-title="JFS 260521 F PDF">PDF</button>
+      </nav>
+    </header>
+
+    <section class="viewer-shell" id="viewer-shell" aria-label="檔案預覽器">
+      <div class="viewer-titlebar">
+        <div class="viewer-title" id="viewer-title">4DBIM 13-14 Indoor</div>
+        <div class="viewer-actions">
+          <a class="action-link" id="open-current" href="4DBIM_13-14Indoor.html" target="_blank" rel="noopener">新分頁</a>
+          <button type="button" id="reload-viewer">重新載入</button>
+          <button type="button" id="fullscreen-viewer">滿畫面</button>
+        </div>
+      </div>
+      <div class="viewer" id="main-viewer">
+        <iframe src="4DBIM_13-14Indoor.html" title="4DBIM 13-14 Indoor"></iframe>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">展示檔案</h2>
+      <div class="grid-cards">
+        <article class="card">
+          <span class="card-label">Indoor Sequence</span>
+          <h3>4DBIM_13-14Indoor.html</h3>
+          <p>室內段落的 4DBIM HTML 展示檔，可直接在上方 16:9 預覽器中操作。</p>
+          <div class="meta">
+            <span>類型：HTML 互動展示</span>
+            <span>大小：約 2.50 MB</span>
+            <span>更新：2026/7/8 23:51</span>
+          </div>
+          <div class="card-actions">
+            <button type="button" data-load="4DBIM_13-14Indoor.html" data-title="4DBIM 13-14 Indoor">預覽</button>
+            <a class="action-link" href="4DBIM_13-14Indoor.html" target="_blank" rel="noopener">開啟</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <span class="card-label">Wall Module</span>
+          <h3>4DBIM_15-16Wall_M.html</h3>
+          <p>牆體模組相關的 4DBIM HTML 展示檔，適合與 Indoor 檔案並列檢視。</p>
+          <div class="meta">
+            <span>類型：HTML 互動展示</span>
+            <span>大小：約 641 KB</span>
+            <span>更新：2026/7/12 15:24</span>
+          </div>
+          <div class="card-actions">
+            <button type="button" data-load="4DBIM_15-16Wall_M.html" data-title="4DBIM 15-16 Wall M">預覽</button>
+            <a class="action-link" href="4DBIM_15-16Wall_M.html" target="_blank" rel="noopener">開啟</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <span class="card-label">Reference PDF</span>
+          <h3>JFS_260521_F.pdf</h3>
+          <p>對應輸出的 PDF 文件，可在瀏覽器支援時直接嵌入預覽，或另開新分頁閱讀。</p>
+          <div class="meta">
+            <span>類型：PDF 文件</span>
+            <span>大小：約 5.30 MB</span>
+            <span>更新：2026/5/21 12:10</span>
+          </div>
+          <div class="card-actions">
+            <button type="button" data-load="JFS_260521_F.pdf" data-title="JFS 260521 F PDF">預覽</button>
+            <a class="action-link" href="JFS_260521_F.pdf" target="_blank" rel="noopener">開啟</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">檔案清單</h2>
+      <div class="file-list">
+        <button type="button" class="file-item" data-load="4DBIM_13-14Indoor.html" data-title="4DBIM 13-14 Indoor">
+          <span>4DBIM_13-14Indoor.html</span><small>HTML</small>
+        </button>
+        <button type="button" class="file-item" data-load="4DBIM_15-16Wall_M.html" data-title="4DBIM 15-16 Wall M">
+          <span>4DBIM_15-16Wall_M.html</span><small>HTML</small>
+        </button>
+        <button type="button" class="file-item" data-load="JFS_260521_F.pdf" data-title="JFS 260521 F PDF">
+          <span>JFS_260521_F.pdf</span><small>PDF</small>
+        </button>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">網站架構</h2>
+      <div class="structure">
+        第一層：<code>index.html</code> 作為總入口，負責檔案切換、iframe 預覽、重新載入與滿畫面。<br>
+        第二層：同資料夾內的 <code>4DBIM_13-14Indoor.html</code>、<code>4DBIM_15-16Wall_M.html</code>、<code>JFS_260521_F.pdf</code> 作為可切換內容來源。<br>
+        使用方式：直接開啟此資料夾的 <code>index.html</code>，或透過本機 HTTP server 觀看；若瀏覽器限制 PDF 或 HTML 的本機嵌入，請使用「新分頁」按鈕。
+      </div>
+    </section>
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const viewerShell = document.getElementById("viewer-shell");
+      const viewer = document.getElementById("main-viewer");
+      const viewerTitle = document.getElementById("viewer-title");
+      const openCurrent = document.getElementById("open-current");
+      const reloadButton = document.getElementById("reload-viewer");
+      const fullscreenButton = document.getElementById("fullscreen-viewer");
+      let currentSrc = "4DBIM_13-14Indoor.html";
+      let currentTitle = "4DBIM 13-14 Indoor";
+
+      function scrollToViewer() {
+        viewerShell.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      function updateActiveButtons(src) {
+        document.querySelectorAll("[data-load]").forEach((button) => {
+          button.classList.toggle("is-active", button.dataset.load === src);
+        });
+      }
+
+      function loadFrame(src, title) {
+        currentSrc = src;
+        currentTitle = title || src;
+        viewerTitle.textContent = currentTitle;
+        openCurrent.href = currentSrc;
+        viewer.innerHTML = `<iframe src="${currentSrc}" title="${currentTitle}" allowfullscreen></iframe>`;
+        updateActiveButtons(currentSrc);
+        scrollToViewer();
+      }
+
+      document.querySelectorAll("[data-load]").forEach((button) => {
+        button.addEventListener("click", () => {
+          loadFrame(button.dataset.load, button.dataset.title);
+        });
+      });
+
+      reloadButton.addEventListener("click", () => {
+        loadFrame(currentSrc, currentTitle);
+      });
+
+      fullscreenButton.addEventListener("click", async () => {
+        if (!document.fullscreenElement) {
+          await viewerShell.requestFullscreen();
+        } else {
+          await document.exitFullscreen();
+        }
+      });
+
+      document.addEventListener("fullscreenchange", () => {
+        fullscreenButton.textContent = document.fullscreenElement ? "離開滿畫面" : "滿畫面";
+      });
+
+      updateActiveButtons(currentSrc);
+    });
+  </script>
+</body>
+</html>
