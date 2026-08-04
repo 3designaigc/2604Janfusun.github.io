@@ -239,7 +239,7 @@
 
     .grid-cards {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 24px;
     }
 
@@ -260,9 +260,19 @@
       box-shadow: 8px 8px 0 #111111;
     }
 
-    .card:nth-child(1) { border-top: 12px solid var(--blue); }
-    .card:nth-child(2) { border-top: 12px solid var(--red); }
-    .card:nth-child(3) { border-top: 12px solid var(--teal); }
+    .card:nth-child(1) { border-top: 12px solid var(--yellow); }
+    .card:nth-child(2) { border-top: 12px solid var(--blue); }
+    .card:nth-child(3) { border-top: 12px solid var(--red); }
+    .card:nth-child(4) { border-top: 12px solid var(--teal); }
+
+    .card.featured {
+      background: linear-gradient(180deg, #fff7d6 0%, #ffffff 48%);
+      min-height: 270px;
+    }
+
+    .card.featured h3 {
+      font-size: 26px;
+    }
 
     .card-label {
       font-family: "Oswald", sans-serif;
@@ -279,6 +289,8 @@
       font-size: 22px;
       font-weight: 700;
       line-height: 1.15;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
     .card p {
@@ -435,10 +447,11 @@
       <div>
         <div class="kicker">2604 KEN / 4D BIM SOURCE</div>
         <h1>4DBIM<br>展示入口</h1>
-        <p>整合 2604劍 4DBIM Source 輸出檔案，提供 HTML 互動展示與 PDF 文件的單頁預覽、滿畫面檢視與新分頁開啟入口。</p>
+        <p>整合 2604劍 4DBIM Source 輸出檔案，提供 RightWall 3D Web、4DBIM HTML 互動展示與 PDF 文件的單頁預覽、滿畫面檢視與新分頁開啟入口。</p>
       </div>
       <nav class="toolbar" aria-label="快速切換">
-        <button type="button" data-load="4DBIM_13-14Indoor.html" data-title="4DBIM 13-14 Indoor" class="is-active">Indoor</button>
+        <button type="button" data-load="RightWall_Ani_3DWeb.html" data-title="RightWall Ani 3D Web" class="is-active">RightWall 3D</button>
+        <button type="button" data-load="4DBIM_13-14Indoor.html" data-title="4DBIM 13-14 Indoor">Indoor</button>
         <button type="button" data-load="4DBIM_15-16Wall_M.html" data-title="4DBIM 15-16 Wall M">Wall M</button>
         <button type="button" data-load="JFS_260521_F.pdf" data-title="JFS 260521 F PDF">PDF</button>
       </nav>
@@ -446,21 +459,36 @@
 
     <section class="viewer-shell" id="viewer-shell" aria-label="檔案預覽器">
       <div class="viewer-titlebar">
-        <div class="viewer-title" id="viewer-title">4DBIM 13-14 Indoor</div>
+        <div class="viewer-title" id="viewer-title">RightWall Ani 3D Web</div>
         <div class="viewer-actions">
-          <a class="action-link" id="open-current" href="4DBIM_13-14Indoor.html" target="_blank" rel="noopener">新分頁</a>
+          <a class="action-link" id="open-current" href="RightWall_Ani_3DWeb.html" target="_blank" rel="noopener">新分頁</a>
           <button type="button" id="reload-viewer">重新載入</button>
           <button type="button" id="fullscreen-viewer">滿畫面</button>
         </div>
       </div>
       <div class="viewer" id="main-viewer">
-        <iframe src="4DBIM_13-14Indoor.html" title="4DBIM 13-14 Indoor"></iframe>
+        <iframe src="RightWall_Ani_3DWeb.html" title="RightWall Ani 3D Web" allowfullscreen></iframe>
       </div>
     </section>
 
     <section class="section">
       <h2 class="section-title">展示檔案</h2>
       <div class="grid-cards">
+        <article class="card featured">
+          <span class="card-label">Interactive 3D Web</span>
+          <h3>RightWall_Ani_3DWeb.html</h3>
+          <p>以 RightWall_Ani3.GLB 製作的單檔 3D Web，包含動畫時間軸、循環切換、RWD 控制面板與子母圖物件預覽。</p>
+          <div class="meta">
+            <span>類型：HTML 3D Web / GLB 單檔展示</span>
+            <span>大小：約 3.17 MB</span>
+            <span>更新：2026/8/4 09:04</span>
+          </div>
+          <div class="card-actions">
+            <button type="button" data-load="RightWall_Ani_3DWeb.html" data-title="RightWall Ani 3D Web">預覽</button>
+            <a class="action-link" href="RightWall_Ani_3DWeb.html" target="_blank" rel="noopener">開啟</a>
+          </div>
+        </article>
+
         <article class="card">
           <span class="card-label">Indoor Sequence</span>
           <h3>4DBIM_13-14Indoor.html</h3>
@@ -511,6 +539,9 @@
     <section class="section">
       <h2 class="section-title">檔案清單</h2>
       <div class="file-list">
+        <button type="button" class="file-item" data-load="RightWall_Ani_3DWeb.html" data-title="RightWall Ani 3D Web">
+          <span>RightWall_Ani_3DWeb.html</span><small>3D</small>
+        </button>
         <button type="button" class="file-item" data-load="4DBIM_13-14Indoor.html" data-title="4DBIM 13-14 Indoor">
           <span>4DBIM_13-14Indoor.html</span><small>HTML</small>
         </button>
@@ -527,7 +558,7 @@
       <h2 class="section-title">網站架構</h2>
       <div class="structure">
         第一層：<code>index.html</code> 作為總入口，負責檔案切換、iframe 預覽、重新載入與滿畫面。<br>
-        第二層：同資料夾內的 <code>4DBIM_13-14Indoor.html</code>、<code>4DBIM_15-16Wall_M.html</code>、<code>JFS_260521_F.pdf</code> 作為可切換內容來源。<br>
+        第二層：同資料夾內的 <code>RightWall_Ani_3DWeb.html</code>、<code>4DBIM_13-14Indoor.html</code>、<code>4DBIM_15-16Wall_M.html</code>、<code>JFS_260521_F.pdf</code> 作為可切換內容來源。<br>
         使用方式：直接開啟此資料夾的 <code>index.html</code>，或透過本機 HTTP server 觀看；若瀏覽器限制 PDF 或 HTML 的本機嵌入，請使用「新分頁」按鈕。
       </div>
     </section>
@@ -541,8 +572,8 @@
       const openCurrent = document.getElementById("open-current");
       const reloadButton = document.getElementById("reload-viewer");
       const fullscreenButton = document.getElementById("fullscreen-viewer");
-      let currentSrc = "4DBIM_13-14Indoor.html";
-      let currentTitle = "4DBIM 13-14 Indoor";
+      let currentSrc = "RightWall_Ani_3DWeb.html";
+      let currentTitle = "RightWall Ani 3D Web";
 
       function scrollToViewer() {
         viewerShell.scrollIntoView({ behavior: "smooth", block: "start" });
